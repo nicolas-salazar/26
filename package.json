@@ -5,6 +5,7 @@
 	"workspaces": ["packages/*"],
 	"scripts": {
 		"dev": "concurrently -n web,server -c cyan,yellow \"npm run dev:web\" \"npm run dev:server\"",
+		"dev:prod": "concurrently -n web,server -c cyan,yellow \"npm run dev --workspace=packages/1111-web -- --mode production\" \"npm run dev:prod --workspace=packages/1111-server\"",
 		"dev:web": "npm run dev --workspace=packages/1111-web",
 		"dev:server": "npm run dev --workspace=packages/1111-server",
 		"build:web": "npm run build --workspace=packages/1111-web",

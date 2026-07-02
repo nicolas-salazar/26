@@ -6,6 +6,7 @@
 			"**/.*",
 			"**/node_modules/**"
 		],
+		"predeploy": ["npm --prefix packages/1111-web run build"],
 		"rewrites": [
 			{
 				"source": "/api/**",
@@ -19,6 +20,13 @@
 	},
 	"functions": {
 		"source": "packages/1111-server",
-		"runtime": "nodejs22"
+		"runtime": "nodejs22",
+		"predeploy": ["cd packages/1111-server && npm run build"]
+	},
+	"firestore": {
+		"rules": "firestore.rules"
+	},
+	"storage": {
+		"rules": "storage.rules"
 	}
 }

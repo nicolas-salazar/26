@@ -3,22 +3,22 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"main": "lib/index.js",
+	"main": "lib/functions.js",
 	"scripts": {
 		"dev": "NODE_ENV=development tsx watch --env-file=.env.development src/index.ts",
 		"dev:prod": "NODE_ENV=production tsx watch --env-file=.env.production src/index.ts",
-		"build": "tsc --project tsconfig.json",
+		"build": "tsc -b tsconfig.json",
 		"start": "node lib/index.js"
 	},
 	"engines": {
 		"node": "22"
 	},
 	"dependencies": {
-		"@1111/shared": "*",
 		"@hono/node-server": "^1.13.0",
 		"date-fns": "^4.4.0",
 		"dotenv": "^16.4.5",
 		"firebase-admin": "^13.4.0",
+		"firebase-functions": "^6.0.0",
 		"hono": "^4.8.3"
 	},
 	"devDependencies": {

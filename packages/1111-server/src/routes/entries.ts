@@ -4,9 +4,9 @@ import { Hono } from "hono";
 import type { Comment, CreateEntryInput, Entry, EntryDetail, MediaItem } from "@1111/shared";
 import { db, storageBucket } from "../lib/firebase.js";
 import { TtlCache } from "../lib/cache.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, type AuthVariables } from "../middleware/auth.js";
 
-export const entriesRouter = new Hono();
+export const entriesRouter = new Hono<{ Variables: AuthVariables }>();
 
 const cache = new TtlCache<Entry[]>(24 * 60 * 60 * 1000);
 
@@ -53,7 +53,7 @@ async function getAllEntries(coupleId: string): Promise<Entry[]> {
  * Results are cached for 24 hours.
  */
 entriesRouter.get("/", async (c) => {
-	const coupleId = c.req.param("coupleId");
+	const coupleId = c.req.param("coupleId")!;
 	const entries = await getAllEntries(coupleId);
 	return c.json(entries);
 });
@@ -65,7 +65,7 @@ entriesRouter.get("/", async (c) => {
  * Computed in-memory from the already-cached entry list — no extra Firestore reads.
  */
 entriesRouter.get("/milestones", async (c) => {
-	const coupleId = c.req.param("coupleId");
+	const coupleId = c.req.param("coupleId")!;
 	const allEntries = await getAllEntries(coupleId);
 
 	const today = new Date();
@@ -84,7 +84,8 @@ entriesRouter.get("/milestones", async (c) => {
  * Serves from the list cache when available to avoid an extra Firestore read.
  */
 entriesRouter.get("/:entryId", async (c) => {
-	const { coupleId, entryId } = c.req.param();
+	const coupleId = c.req.param("coupleId")!;
+	const entryId = c.req.param("entryId")!;
 	const allEntries = await getAllEntries(coupleId);
 
 	const index = allEntries.findIndex((e) => e.id === entryId);
@@ -106,7 +107,7 @@ entriesRouter.get("/:entryId", async (c) => {
  * Requires authentication.
  */
 entriesRouter.post("/", requireAuth, async (c) => {
-	const coupleId = c.req.param("coupleId");
+	const coupleId = c.req.param("coupleId")!;
 	const userId = c.get("userId") as string;
 	const body = await c.req.json<CreateEntryInput>();
 
@@ -145,7 +146,8 @@ entriesRouter.post("/", requireAuth, async (c) => {
  * Requires authentication.
  */
 entriesRouter.put("/:entryId", requireAuth, async (c) => {
-	const { coupleId, entryId } = c.req.param();
+	const coupleId = c.req.param("coupleId")!;
+	const entryId = c.req.param("entryId")!;
 	const body = await c.req.json<Partial<Pick<Entry, "title" | "date" | "content">>>();
 
 	const ref = entriesCol(coupleId).doc(entryId);
@@ -162,7 +164,8 @@ entriesRouter.put("/:entryId", requireAuth, async (c) => {
  * The comment is appended atomically via Firestore arrayUnion.
  */
 entriesRouter.post("/:entryId/comments", requireAuth, async (c) => {
-	const { coupleId, entryId } = c.req.param();
+	const coupleId = c.req.param("coupleId")!;
+	const entryId = c.req.param("entryId")!;
 	const userId = c.get("userId") as string;
 	const { text, createdAt } = await c.req.json<{ text: string; createdAt?: string }>();
 
@@ -194,7 +197,8 @@ entriesRouter.post("/:entryId/comments", requireAuth, async (c) => {
  * Requires authentication.
  */
 entriesRouter.post("/:entryId/media", requireAuth, async (c) => {
-	const { coupleId, entryId } = c.req.param();
+	const coupleId = c.req.param("coupleId")!;
+	const entryId = c.req.param("entryId")!;
 	const userId = c.get("userId") as string;
 	const authorName = c.get("userDisplayName") as string;
 

@@ -11,11 +11,9 @@
 		"noUnusedParameters": true,
 		"noFallthroughCasesInSwitch": true,
 		"esModuleInterop": true,
-		"sourceMap": true,
-		"paths": {
-			"@1111/shared": ["../shared/src/index.ts"]
-		}
+		"sourceMap": true
 	},
 	"include": ["src"],
-	"exclude": ["node_modules", "lib"]
+	"exclude": ["node_modules", "lib"],
+	"references": [{ "path": "../shared" }]
 }
