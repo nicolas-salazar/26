@@ -256,7 +256,7 @@ const TimelineItem = ({
 				</div>
 				<div className={cn("flex flex-col gap-1", isLast ? "pb-2" : "pb-5")}>
 					{meta}
-					<p className="text-sm leading-relaxed text-foreground">{comment.text}</p>
+					<p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{comment.text}</p>
 				</div>
 			</div>
 		);
@@ -265,7 +265,7 @@ const TimelineItem = ({
 	return (
 		<div className="flex flex-col gap-1.5 pb-2">
 			<div className="flex items-center gap-2">{avatar}{meta}</div>
-			<p className="text-sm leading-relaxed text-foreground">{comment.text}</p>
+			<p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{comment.text}</p>
 		</div>
 	);
 };
