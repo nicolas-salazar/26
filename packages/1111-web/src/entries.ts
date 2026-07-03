@@ -10,6 +10,15 @@ export type Entry = RawEntry & { n: number };
 export const RAW_ENTRIES: RawEntry[] = [
 	{
 		content: [
+			"Dos años ya, ¿puedes creerlo?",
+			"💬 Gracias al Monkey y a la vida y a don Matt y a Xiomara y a Valeria y a todos y todo lo que tuvo que pasar, para que ese 4 de Julio estuviéramos los dos allí.",
+		],
+		date: "2024-07-04T10:01:42.834Z",
+		media: [],
+		title: "Hoy nos conocimos. ",
+	},
+	{
+		content: [
 			"McDonalds chía y adivina quién.",
 			"💬 Y bueno te cuento entre otras cosas que esta es la primer cita que cargo a la app y me estoy preguntando por qué no dejé escritos muchos más detalles de esa cita, ¿cómo se llamaba el personaje a adiviar? ¿Comimos algo además de papitas con helado? ¿El helado era solo de vainilla?",
 			"💬 Como no tomamos fotos ese día, aquí te muestro la primera primera foto que te envié, muy romántico eso de la primera foto para el post de nuestra primera cita, ¿no? Estaba comprando arepas. Jajaja.",

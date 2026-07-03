@@ -1,4 +1,4 @@
-import { addDays, differenceInMonths, differenceInYears, getDate, getMonth } from "date-fns";
+import { addDays, differenceInMonths, differenceInYears, getDate, getMonth, startOfDay } from "date-fns";
 import { FieldValue } from "firebase-admin/firestore";
 import { Hono } from "hono";
 import type { Comment, CreateEntryInput, Entry, EntryDetail, MediaItem } from "@1111/shared";
@@ -14,8 +14,14 @@ const cache = new TtlCache<Entry[]>(24 * 60 * 60 * 1000);
 
 const MONTH_MILESTONES = [3, 6, 9];
 
+function localDateFromIso(iso: string): Date {
+	// Parse as local midnight to avoid UTC-offset shifting the day
+	const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+	return new Date(year, month - 1, day);
+}
+
 function isMilestoneOnDate(entry: Entry, ref: Date): boolean {
-	const d = new Date(entry.date);
+	const d = localDateFromIso(entry.date);
 	const months = differenceInMonths(ref, d);
 	const years = differenceInYears(ref, d);
 	const sameDayOfMonth = getDate(ref) === getDate(d);
@@ -68,8 +74,8 @@ entriesRouter.get("/milestones", async (c) => {
 	const coupleId = c.req.param("coupleId")!;
 	const allEntries = await getAllEntries(coupleId);
 
-	const today = new Date();
-	const tomorrow = addDays(today, 1);
+	const today = startOfDay(new Date());
+	const tomorrow = startOfDay(addDays(today, 1));
 
 	const milestones = allEntries.filter(
 		(e) => isMilestoneOnDate(e, today) || isMilestoneOnDate(e, tomorrow),
