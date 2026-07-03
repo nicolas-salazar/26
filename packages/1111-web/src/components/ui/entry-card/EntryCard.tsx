@@ -14,8 +14,7 @@ export const EntryCard = ({ entry }: { entry: EntryDetail }) => {
 	const { comments, content, date, media, n, title, previousEntry, nextEntry, createdBy } = entry;
 	const { data: author } = useUser(createdBy);
 
-	const authorName = author?.displayName ?? "…";
-	const authorInitial = authorName.charAt(0).toUpperCase();
+	const authorName = author?.alias ?? author?.displayName ?? "…";	
 
 	return (
 		<div className="flex min-h-fit w-full flex-col overflow-hidden rounded-xl border bg-background text-card-foreground shadow">
@@ -30,7 +29,7 @@ export const EntryCard = ({ entry }: { entry: EntryDetail }) => {
 					<p className="font-bold text-primary text-xs uppercase tracking-widest">
 						{format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
 					</p>
-					<p className="text-muted-foreground text-xs">por {authorName}</p>
+					<p className="text-muted-foreground text-xs">por <b>{authorName}</b></p>
 					<div className="h-px bg-border" />
 				</div>
 
@@ -229,7 +228,7 @@ const TimelineItem = ({
 	showTimeline: boolean;
 }) => {
 	const { data: user } = useUser(comment.userId);
-	const displayName = user?.displayName ?? "…";
+	const displayName = user?.alias ?? user?.displayName ?? "…";
 	const initial = displayName.charAt(0).toUpperCase();
 
 	const avatar = (

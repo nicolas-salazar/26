@@ -25,6 +25,14 @@ async function request<T>(path: string, init?: RequestInit & { body?: BodyInit }
 }
 
 export const api = {
+	users: {
+		/** Set a custom alias for the current user. */
+		updateAlias: (alias: string) =>
+			request<{ ok: true }>("/users/me", {
+				method: "PUT",
+				body: JSON.stringify({ alias }),
+			}),
+	},
 	entries: {
 		/** Fetch all entries for a couple, ordered by date. */
 		list: (coupleId: string) =>

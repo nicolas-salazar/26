@@ -7,6 +7,7 @@ export type AppUser = {
 	email: string | null;
 	photoURL: string | null;
 	coupleId: string | null; // set once the user belongs to a couple
+	alias: string;           // user-set display name, shown instead of displayName
 };
 
 // ─── Couple ──────────────────────────────────────────────────────────────────

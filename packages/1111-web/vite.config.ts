@@ -13,6 +13,7 @@ export default defineConfig({
 	server: {
 		proxy: {
 			"/couples": "http://localhost:3001",
+			"/users": "http://localhost:3001",
 			"/health": "http://localhost:3001",
 		},
 	},
