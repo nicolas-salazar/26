@@ -2,141 +2,129 @@ import { format, formatDistanceToNowStrict } from "date-fns";
 import { es } from "date-fns/locale/es";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { twMerge } from "tailwind-merge";
-import type { Entry, EntryDetail } from "@1111/shared";
+import type { Comment, Entry, EntryDetail } from "@1111/shared";
 import { Button } from "@/components/ui/button";
 import { LoadableImage } from "@/components/ui/loadable-image";
 import { ImageZoom } from "@/components/ui/shadcn-io/image-zoom";
-import TypingText from "@/components/ui/shadcn-io/typing-text";
+import { useAddComment } from "@/hooks/useAddComment";
 import { useUser } from "@/hooks/useUser";
+import { cn } from "@/lib/tailwind-utils";
 
 export const EntryCard = ({ entry }: { entry: EntryDetail }) => {
-	const { content, date, media, n, title, previousEntry, nextEntry, createdBy } = entry;
+	const { comments, content, date, media, n, title, previousEntry, nextEntry, createdBy } = entry;
 	const { data: author } = useUser(createdBy);
-
-	const [typewriterDone, setTypewriterDone] = useState(false);
 
 	const authorName = author?.displayName ?? "…";
 	const authorInitial = authorName.charAt(0).toUpperCase();
 
 	return (
-		<div className="flex min-h-fit w-full flex-col rounded-xl border bg-background text-card-foreground shadow">
+		<div className="flex min-h-fit w-full flex-col overflow-hidden rounded-xl border bg-background text-card-foreground shadow">
 			<Header previousEntry={previousEntry} nextEntry={nextEntry} />
 
-			<div className="flex flex-col gap-6 px-4 py-8">
-				<h2 className="font-bold text-4xl leading-tight tracking-tight">
-					{title}
-				</h2>
+			{media.length > 0 && <MediaCarousel media={media} />}
 
-				<div className="relative">
-					<TypingText
-						as="p"
-						className="hyphens-auto text-left text-l text-muted-foreground leading-relaxed"
-						completeOnClick={true}
-						cursorCharacter="|"
-						initialDelay={1000}
-						loop={false}
-						onSentenceComplete={() =>
-							setTimeout(() => setTypewriterDone(true), 250)
-						}
-						showCursor={true}
-						text={content.join("\n\n")}
-						typingSpeed={45}
-					/>
+			{/* Content */}
+			<div className="flex flex-col gap-4 px-4 py-5">
+				{/* Date headline + divider */}
+				<div className="flex flex-col gap-2">
+					<p className="font-bold text-primary text-xs uppercase tracking-widest">
+						{format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
+					</p>
+					<p className="text-muted-foreground text-xs">por {authorName}</p>
+					<div className="h-px bg-border" />
 				</div>
 
-				<div
-					className={twMerge(
-						"flex flex-col gap-6",
-						typewriterDone ? "h-unset opacity-100" : "h-0 opacity-0",
-						"transition-opacity duration-500",
-						"transition-height duration-500",
-					)}
-				>
-					{media.length > 0 &&
-						media.map((item) => {
-							if (item.type === "image") {
-								return (
-									<ImageZoom
-										backdropClassName='[&_[data-rmiz-modal-overlay="visible"]]:bg-black/80'
-										key={`entry-card.image-${item.src}`}
-									>
-										<LoadableImage
-											className="h-auto max-h-[400px] w-full rounded-2xl object-cover"
-											src={item.src}
-										/>
-									</ImageZoom>
-								);
-							}
-
-							if (item.type === "video") {
-								return (
-									<div
-										className="relative"
-										key={`entry-card.video-container-${item.src}`}
-									>
-										<video
-											autoPlay
-											className="w-full rounded-2xl"
-											controls
-											src={item.src}
-											muted
-										>
-											<track
-												kind="captions"
-												srcLang="es"
-												label="Español"
-												src=""
-												default
-											/>
-										</video>
-
-										{/* biome-ignore lint/a11y/useAnchorContent: Will skip it for now */}
-										<a
-											className="video-anchor absolute top-0 left-0 h-full w-full"
-											href={item.src}
-											rel="noreferrer"
-											target="_blank"
-										/>
-									</div>
-								);
-							}
-
-							return null;
-						})}
-
-					<div className="h-[1px] w-full shrink-0 bg-border" />
-
-					<div className="flex w-full flex-col gap-4">
-						<h3 className="text-xs leading-tight tracking-tight">
-							Esta fue nuestra cita número {n}.
-						</h3>
-
-						<div className="flex items-center justify-between gap-4">
-							<div className="flex items-center gap-3">
-								<span
-									className="flex h-12 w-12 items-center justify-center rounded-full font-bold text-lg"
-									style={{ background: "#eaeaea", color: "#f5f5f5" }}
-								>
-									{authorInitial}
-								</span>
-								<div>
-									<p className="font-semibold">{authorName}</p>
-								</div>
-							</div>
-
-							<div className="flex flex-col items-end">
-								<span className="text-xs">
-									{format(date, "MMM dd, yyyy", { locale: es })}
-								</span>
-								<span className="text-xs">
-									{`(hace ${formatDistanceToNowStrict(date, { locale: es })})`}
-								</span>
-							</div>
-						</div>
-					</div>
+				{/* Title + #N */}
+				<div className="flex items-center justify-between gap-3">
+					<h2 className="font-bold text-3xl leading-tight tracking-tight">{title}</h2>
+					<span className="shrink-0 font-bold text-muted-foreground text-3xl">#{n}</span>
 				</div>
+
+				{/* Body */}
+				<p className="hyphens-auto whitespace-pre-wrap text-left text-muted-foreground leading-relaxed">
+					{content.join("\n\n")}
+				</p>
 			</div>
+
+			{/* Timeline notes */}
+			<div className="border-t">
+				<TimelineNotes comments={comments} entryId={entry.id} />
+			</div>
+		</div>
+	);
+};
+
+const MediaCarousel = ({ media }: { media: EntryDetail["media"] }) => {
+	const [activeIndex, setActiveIndex] = useState(0);
+	const isMultiple = media.length > 1;
+
+	const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+		const el = e.currentTarget;
+		const itemWidth = el.clientWidth * 0.85 + 8;
+		setActiveIndex(Math.round(el.scrollLeft / itemWidth));
+	};
+
+	return (
+		<div>
+			<div
+				className={cn(
+					"flex snap-x snap-mandatory overflow-x-auto",
+					isMultiple ? "gap-2 px-2 pt-2" : "",
+				)}
+				onScroll={isMultiple ? handleScroll : undefined}
+			>
+				{media.map((item, i) => (
+					<div
+						className={cn(
+							"shrink-0 snap-start overflow-hidden",
+							isMultiple
+								? cn("h-64 w-[85%]", i > 0 && "rounded-xl")
+								: "h-72 w-full",
+						)}
+						key={item.src}
+					>
+						{item.type === "image" ? (
+							<ImageZoom backdropClassName='[&_[data-rmiz-modal-overlay="visible"]]:bg-black/80'>
+								<LoadableImage className="h-full w-full object-cover" src={item.src} />
+							</ImageZoom>
+						) : (
+							<div className="relative h-full">
+								<video
+									autoPlay
+									className="h-full w-full object-cover"
+									controls
+									muted
+									src={item.src}
+								>
+									<track default kind="captions" label="Español" src="" srcLang="es" />
+								</video>
+								{/* biome-ignore lint/a11y/useAnchorContent: Will skip it for now */}
+								<a
+									className="video-anchor absolute top-0 left-0 h-full w-full"
+									href={item.src}
+									rel="noreferrer"
+									target="_blank"
+								/>
+							</div>
+						)}
+					</div>
+				))}
+			</div>
+
+			{isMultiple && (
+				<div className="flex justify-center gap-1.5 py-2">
+					{media.map((_, i) => (
+						<div
+							// biome-ignore lint/suspicious/noArrayIndexKey: index is stable for media items
+							key={i}
+							className={cn(
+								"h-1.5 rounded-full transition-all duration-200",
+								i === activeIndex ? "w-4 bg-primary" : "w-1.5 bg-border",
+							)}
+						/>
+					))}
+				</div>
+			)}
 		</div>
 	);
 };
@@ -175,3 +163,110 @@ const Header = ({
 		</div>
 	</div>
 );
+
+const TimelineNotes = ({
+	comments,
+	entryId,
+}: {
+	comments: Comment[];
+	entryId: string;
+}) => {
+	const [text, setText] = useState("");
+	const { mutate, isPending } = useAddComment(entryId);
+
+	const submit = () => {
+		if (!text.trim()) return;
+		mutate(text.trim(), { onSuccess: () => setText("") });
+	};
+
+	return (
+		<div className="flex flex-col px-4 py-4">
+			{comments.length === 0 && (
+				<p className="pb-4 text-muted-foreground text-sm">Aún no hay notas.</p>
+			)}
+
+			<div className="flex flex-col">
+				{comments.map((comment, i) => (
+					<TimelineItem
+						comment={comment}
+						isLast={i === comments.length - 1}
+						key={comment.id}
+						showTimeline={comments.length > 1}
+					/>
+				))}
+			</div>
+
+			<div className="flex items-center gap-2 pt-2">
+				<input
+					className="flex-1 rounded-full border bg-background px-4 py-2 text-sm outline-none"
+					onChange={(e) => setText(e.target.value)}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") submit();
+					}}
+					placeholder="Escribe algo..."
+					value={text}
+				/>
+				<button
+					className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
+					disabled={!text.trim() || isPending}
+					onClick={submit}
+					type="button"
+				>
+					↑
+				</button>
+			</div>
+		</div>
+	);
+};
+
+const TimelineItem = ({
+	comment,
+	isLast,
+	showTimeline,
+}: {
+	comment: Comment;
+	isLast: boolean;
+	showTimeline: boolean;
+}) => {
+	const { data: user } = useUser(comment.userId);
+	const displayName = user?.displayName ?? "…";
+	const initial = displayName.charAt(0).toUpperCase();
+
+	const avatar = (
+		<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-200 font-bold text-neutral-500 text-xs">
+			{initial}
+		</span>
+	);
+
+	const meta = (
+		<div className="flex items-center gap-1.5 text-xs">
+			<span className="font-semibold text-foreground">{displayName}</span>
+			<span className="text-muted-foreground">·</span>
+			<span className="text-muted-foreground">
+				{format(comment.createdAt, "d MMM, HH:mm", { locale: es })}
+			</span>
+		</div>
+	);
+
+	if (showTimeline) {
+		return (
+			<div className="flex gap-3">
+				<div className="flex flex-col items-center">
+					{avatar}
+					{!isLast && <div className="mt-1 w-px flex-1 bg-border" />}
+				</div>
+				<div className={cn("flex flex-col gap-1", isLast ? "pb-2" : "pb-5")}>
+					{meta}
+					<p className="text-sm leading-relaxed text-foreground">{comment.text}</p>
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<div className="flex flex-col gap-1.5 pb-2">
+			<div className="flex items-center gap-2">{avatar}{meta}</div>
+			<p className="text-sm leading-relaxed text-foreground">{comment.text}</p>
+		</div>
+	);
+};
