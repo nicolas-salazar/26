@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ButtonWithLoading } from "@/components/ui/button-with-loading";
+import { ImageZoom } from "@/components/ui/shadcn-io/image-zoom";
 import { useAuth } from "@/contexts/AuthContext";
 import { RAW_ENTRIES, type RawEntry } from "@/entries";
 import { api } from "@/lib/api";
@@ -331,9 +332,17 @@ const MigrateStep = ({
 						return (
 							<div className="relative" key={m.tempId}>
 								{m.type === "video" ? (
-									<video className="h-20 w-20 rounded object-cover" src={src} />
+									<video
+										autoPlay
+										className="h-36 w-36 rounded object-cover"
+										controls
+										muted
+										src={src}
+									/>
 								) : (
-									<img alt="" className="h-20 w-20 rounded object-cover" src={src} />
+									<ImageZoom backdropClassName='[&_[data-rmiz-modal-overlay="visible"]]:bg-black/80'>
+										<img alt="" className="h-36 w-36 rounded object-cover" src={src} />
+									</ImageZoom>
 								)}
 								<button
 									aria-label="Eliminar"
@@ -347,7 +356,7 @@ const MigrateStep = ({
 						);
 					})}
 					<button
-						className="flex h-20 w-20 cursor-pointer items-center justify-center rounded border-2 border-dashed text-muted-foreground text-xl hover:border-primary hover:text-primary"
+						className="flex h-36 w-36 cursor-pointer items-center justify-center rounded border-2 border-dashed text-muted-foreground text-xl hover:border-primary hover:text-primary"
 						type="button"
 						onClick={() => fileInputRef.current?.click()}
 					>
