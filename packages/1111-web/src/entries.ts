@@ -445,7 +445,7 @@ export const RAW_ENTRIES: RawEntry[] = [
 				owner: "Lau",
 			},
 		],
-		title: "Torta de Zanahoria para Mexicali",
+		title: "Torta de Zanahoria para Aguascalientes, Zacatecas y San Luis Potosí",
 	},
 	{
 		content: [
@@ -477,7 +477,7 @@ export const RAW_ENTRIES: RawEntry[] = [
 		content: [
 			"Fuimos al evento este de presentación del Porsche macan. Ya íbamos a despedirnos en tu casa pero mejor nos quedamos juntos de nuevo. Y hasta tarde porque no tuviste clase temprano. Te llevé al trabajo pero antes pasamos por tu casa a que te maquillaras; mientras tanto me conocí con tu papá.",
 		],
-		date: "2024-10-29T10:01:42.834Z",
+		date: "2024-10-30T10:01:42.834Z",
 		media: [
 			{
 				src: "https://firebasestorage.googleapis.com/v0/b/onceonce-11413.firebasestorage.app/o/entries-media%2FIMG_0193.JPEG?alt=media&token=778e55b1-f109-42dd-8732-9161ded1a7cd",
